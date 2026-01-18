@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+spec:
+  replicas: 1  
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: zw333i/disaster-frontend:latest
+        ports:
+        - containerPort: 5000
+        env:
+        - name: DATABASE_URL
+          value: "postgresql://postgres:krazyzeint3@db.mgylatkphtpcebughutq.supabase.co:5432/postgres"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+spec:
+  type: LoadBalancer 
+  selector:
+    app: frontend
+  ports:
+    - protocol: TCP
+      port: 80      
+      targetPort: 5000
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+      - name: worker
+        image: zw333i/disaster-worker:latest
+        env:
+        - name: DATABASE_URL
+          value: "postgresql://postgres:krazyzeint3@db.mgylatkphtpcebughutq.supabase.co:5432/postgres"
